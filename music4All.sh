@@ -1,0 +1,33 @@
+#! /bin/bash
+
+# Création de l'environnement python
+#env.sh music > log.txt
+
+# Usage
+[ $# -lt 1 ] && echo "Usage: $0 <'Artiste - Musique' {titre, album}> | <url>" && exit 1
+
+PARAM=$1
+
+#1. L'utilisateur envoie un lien
+if echo "$PARAM" | grep -q "^https://open.spotify.com"; then
+    spotdl --audio youtube-music --format flac $PARAM &
+    PID=$(echo $!)
+
+#2. L'utilisateur envoie un nom d'Artiste et de Musique
+elif [[ ! "$PARAM" =~ ^.+[[:space:]]-[[:space:]].+$ ]]; then
+    spotdl download --audio youtube-music --format flac $PARAM &
+    PID=$(echo $!)
+fi
+
+wait $PID
+res=$(echo $?)
+
+if [ $res -eq 0 ]; then
+    song=$(ls | grep -m 1 '\.flac$')
+    album=$(ffprobe -v quiet -show_entries format_tags=album -of default=nw=1:nk=1 "$song")
+    mkdir $album
+    ls | ffprobe -v quiet -show_format $song | mv *.flac $album/
+fi
+
+
+exit 0
