@@ -22,12 +22,18 @@ fi
 wait $PID
 res=$(echo $?)
 
-if [ $res -eq 0 ]; then
-    song=$(ls | grep -m 1 '\.flac$')
+for song in ls *.flac; do
     album=$(ffprobe -v quiet -show_entries format_tags=album -of default=nw=1:nk=1 "$song")
-    mkdir $album
-    ls | ffprobe -v quiet -show_format $song | mv *.flac $album/
-fi
+    [ ! -d $album ] && mkdir $album
+    mv $song $album/
+done
+
+# if [ $res -eq 0 ]; then
+    # song=$(ls | grep -m 1 '\.flac$')
+    # album=$(ffprobe -v quiet -show_entries format_tags=album -of default=nw=1:nk=1 "$song")
+    # mkdir $album
+    # ls | ffprobe -v quiet -show_format $song | mv *.flac $album/
+# fi
 
 
 exit 0
