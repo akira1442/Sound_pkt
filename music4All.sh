@@ -14,9 +14,27 @@ if echo "$PARAM" | grep -q "^https://open.spotify.com"; then
     PID=$(echo $!)
 
 #2. L'utilisateur envoie un nom d'Artiste et de Musique
-elif [[ ! "$PARAM" =~ ^.+[[:space:]]-[[:space:]].+$ ]]; then
-    spotdl download --audio youtube-music --format flac $PARAM &
+elif [[ ! "$PARAM" =~ "^.+[[:space:]]-[[:space:]].+$" ]] && [ $# -eq 1 ]; then
+    spotdl download "$PARAM" &
     PID=$(echo $!)
+fi
+
+#3. L'utilisateur veux télécharger un album ('Artiste - Album')
+elif [[ ! "$PARAM" =~ "^.+[[:space:]]-[[:space:]].+$" ]] && [ $# -eq 2 ]; then
+    
+    album=$(echo $PARAM | cut -d - -f 2)
+
+    python3 -c'
+    import sys
+    from ytmusicapi import YTmusic
+
+    album = sys.argv[1]
+    ytmusic = YTmusic()
+
+    dict = ytmusic.get_album(album)
+    url = dict["audioPlaylistId"]
+    print(url)
+    ' "$album"
 fi
 
 wait $PID
